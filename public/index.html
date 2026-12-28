@@ -1,0 +1,283 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stack Manager</title><link rel="icon" type="image/svg+xml" href="stack.svg"><link rel="stylesheet" href="style.css"></head><body>
+<div class="loginveil" id="veil"><div class="loginbox">
+<div class="loginhead"><div class="logo"><img src="stack.svg" alt=""></div><div><h2>Welcome back</h2><div class="sub">Stack Manager</div></div></div>
+<p>Sign in to manage your Gluetun stack.</p>
+<form id="login"><label>Username<input name="username" autocomplete="username" required></label>
+<div class="field"><label for="loginPass">Password</label><span class="reveal"><input id="loginPass" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="Show password"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button></span></div>
+<button class="btn" type="submit">Sign in</button><button class="btn secondary" type="button" id="backView" hidden>View mode</button><div class="loginerr" id="lerr"></div></form></div></div>
+<main class="wrap"><header class="top"><div class="brand"><div class="logo"><img src="stack.svg" alt=""></div><div><h1>Stack Manager</h1><div class="sub" id="tagline">Manage the apps in your Gluetun stack</div></div></div>
+<div style="display:flex;align-items:center;gap:10px"><div class="connection-pill" id="vpnpill" role="status">Checking…</div>
+<button class="logout-pill" id="signin" type="button" hidden>Sign in</button><button class="logout-pill" id="showAdd" type="button" title="Add application" aria-label="Add application"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="logout-pill" id="logout" type="button">Log out</button><button class="logout-pill gear" id="showSet" type="button" title="Settings" aria-label="Settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></header>
+<section class="panel"><div class="routes-head"><h2>Apps</h2><span class="hint" id="msg" role="status"></span><div class="sortbar" role="group" aria-label="View"><button type="button" data-view="list"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg>List</button><button type="button" data-view="dash"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</button></div><div class="sortbar" role="group" aria-label="Sort apps"><button type="button" data-sort="name">Name A–Z</button><button type="button" data-sort="custom">Custom</button></div></div><div class="cards" id="cards"></div><div id="dash"></div></section></main>
+<dialog id="addDlg" aria-label="Add application"><div class="routes-head"><h2>Add application</h2><button type="button" class="btn secondary" id="closeAdd" aria-label="Close">✕</button></div>
+<form id="add"><label>Paste service YAML<textarea name="yaml" rows="12" spellcheck="false" required style="width:100%;font-family:monospace;white-space:pre" placeholder="myapp:
+  image: author/image:latest
+  container_name: myapp
+  network_mode: service:gluetun"></textarea></label>
+<label>Web port (host:container)<input name="ports" placeholder="9696:9696"></label>
+<button class="btn">＋ Add app</button></form></dialog>
+<dialog id="ask" aria-labelledby="askTitle"><form method="dialog"><h2 id="askTitle"></h2><p id="askMsg"></p><input id="askInput" autocomplete="off"><div class="dlgrow"><button class="btn" value="ok" id="askOk">OK</button><button class="btn secondary" value="no" id="askNo">Cancel</button></div></form></dialog>
+<dialog id="setDlg" aria-label="Settings"><div class="sethead"><h2>Settings</h2><button type="button" class="btn secondary" id="closeSet" aria-label="Close">✕</button></div><div class="setbody"><div class="setsec"><h3>Sign-in screen</h3><p>Fill in your username in this browser, so you only type your password. Don’t turn this on for a shared computer.</p><div class="setrow"><span><b id="rememberL">Remember username</b><small id="rememberS"></small></span><button type="button" class="switch" role="switch" id="remember" aria-checked="false" aria-labelledby="rememberL"><span class="knob"></span></button></div></div><div class="setsec"><h3>No login on local network</h3><p>Devices on your home network (private IP addresses) can open Stack Manager without a username or password. Anyone else, including visitors coming through a reverse proxy or the internet, still has to sign in. Leave this off if Stack Manager is reachable from outside your network.</p><div class="setrow"><span><b id="lanL">No login on local network</b><small id="lanS"></small></span><button type="button" class="switch" role="switch" id="lan" aria-checked="false" aria-labelledby="lanL"><span class="knob"></span></button></div></div><div class="setsec"><h3>View mode without sign-in</h3><p>Anyone who can open this address sees your app names, icons and links, with no password. They can’t change anything or see logs, settings or the stack file. Signing in is still needed for everything else. Turning this on turns off “No login on local network”. It never works through Tailscale Funnel or Cloudflare.</p><div class="setrow"><span><b id="viewL">View mode without sign-in</b><small id="viewS"></small></span><button type="button" class="switch" role="switch" id="viewmode" aria-checked="false" aria-labelledby="viewL"><span class="knob"></span></button></div></div><div class="setsec"><h3>Block HTTP</h3><p>Only allow this manager to be opened over HTTPS. Plain HTTP requests are refused.</p><div class="setrow"><span><b id="httpsL">HTTP allowed</b><small id="httpsS"></small></span><button type="button" class="switch" role="switch" id="https" aria-checked="false" aria-labelledby="httpsL"><span class="knob"></span></button></div></div><div class="setsec"><h3>Backup and import</h3><p>Back up app names, Tailscale links, icons and order. You can also import a route backup from Tailscale HTTPS Manager to add Tailscale links. Anything already set is kept.</p><div class="backuprow"><button type="button" class="btn secondary" id="backupBtn">Backup</button><button type="button" class="btn secondary" id="importBtn">Import</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></div><div class="setsec"><h3>Support</h3><p>If Stack Manager is useful to you, you can support its development.</p><div class="supportrow"><a class="btn coffee" href="https://buymeacoffee.com/billyj" target="_blank" rel="noopener">☕ Buy me a coffee</a><a class="btn secondary" id="githubLink" href="https://github.com/billyj80/stack-manager" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub</a></div></div></div></dialog>
+<dialog id="logs" aria-labelledby="logsTitle"><div class="sethead"><h2 id="logsTitle">Logs</h2><button type="button" class="btn secondary" id="closeLogs" aria-label="Close">✕</button></div><div class="setbody"><pre></pre></div></dialog>
+<script>
+const $=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const BIN='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+const DOTS='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+// an open menu would drift away from its button, so close it
+const closeMenu=()=>document.querySelector('.menu:popover-open')?.hidePopover();
+addEventListener('scroll',closeMenu,true);addEventListener('resize',closeMenu);
+// resolves true / the typed text, or null when cancelled
+function ask(title,msg,{input,ok='OK',danger,info}={}){
+  const d=$('#ask'),f=$('#askInput');$('#askTitle').textContent=title;$('#askMsg').textContent=msg;
+  f.hidden=input===undefined;f.value=input??'';$('#askNo').hidden=!!info;$('#askOk').textContent=ok;$('#askOk').className='btn'+(danger?' danger':'');
+  d.returnValue='';d.showModal();
+  return new Promise(res=>d.addEventListener('close',()=>res(d.returnValue==='ok'?(input===undefined?true:f.value):null),{once:true}));
+}
+const tell=e=>ask('Something went wrong',e.message,{info:true});
+let view=(()=>{try{return localStorage.getItem('sm-view')==='dash'?'dash':'list'}catch{return'list'}})();
+function paintView(){document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));$('#cards').hidden=view!=='list';$('#dash').hidden=view!=='dash'}
+// green shield: traffic goes through a running VPN; red: it does not
+function shield(s,up){
+  const on=s.vpn&&up,e=el('span','shield '+(on?'on':'off'));
+  e.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/></svg>';
+  e.append(on?'VPN ON':s.vpn?'VPN DOWN':'VPN OFF');return e;
+}
+async function api(u,method='GET',body){const r=await fetch('/api'+u,{method,headers:{'content-type':'application/json'},body:body&&JSON.stringify(body)}),j=await r.json();if(r.status===401&&!['/login','/stack','/view'].includes(u))$('#veil').classList.add('show');if(!r.ok)throw Object.assign(new Error(j.error),{status:r.status});return j}
+async function run(f){$('#msg').textContent='Working…';try{await f();$('#msg').textContent='';await refresh()}catch(e){$('#msg').textContent='';tell(e)}}
+const byLabel=(a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true,sensitivity:'base'});
+let viewing=false;
+function setViewing(on){
+  viewing=on;document.body.classList.toggle('viewing',on);
+  $('#signin').hidden=$('#backView').hidden=!on;
+  $('#tagline').textContent=on?'View mode: links only':'Manage the apps in your Gluetun stack';
+  if(on){closeMenu();document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('#cards').replaceChildren();$('#cards').hidden=true;$('#dash').hidden=false}
+  else paintView();
+}
+function viewTile(a){
+  const t=el('div','tile'),i=el('img','tileicon'),row=el('div','tilelinks');
+  i.alt='';i.src=a.icon;i.onerror=()=>i.replaceWith(el('div','tileicon',a.label[0].toUpperCase()));
+  const link=(text,href)=>{const x=el('a','btn secondary','↗ '+text);x.href=href;x.target='_blank';x.rel='noopener noreferrer';x.setAttribute('aria-label',`${text} ${a.label}`);row.append(x)};
+  if(a.web)link('Open',`${a.web.https?'https':'http'}://${location.hostname}:${a.web.port}`);
+  if(a.tailscale)link('Tailscale',a.tailscale);
+  t.append(i,el('strong','',a.label),row);return t;
+}
+async function showView(){
+  let v;try{v=await api('/view')}catch{setViewing(false);$('#dash').replaceChildren();$('#cards').replaceChildren();return false}
+  const first=!viewing;setViewing(true);if(first)$('#veil').classList.remove('show');
+  $('#dash').replaceChildren(...v.apps.map(viewTile));return true;
+}
+async function refresh(){
+  let d;try{d=await api('/stack')}catch(e){
+    if(e.status!==401)throw e;
+    if(!await showView())$('#veil').classList.add('show');
+    return;
+  }
+  if(viewing)setViewing(false);
+  $('#veil').classList.remove('show');
+  $('#dash').replaceChildren(...[...d.services].sort((a,b)=>sortMode==='name'?byLabel(a,b):0).flatMap(s=>{
+    const w=s.ports.find(p=>p.proto==='tcp'&&p.cont!==6881);if(!w&&!s.tailscale)return[];
+    const t=el('div','tile'+(s.state==='running'?'':' off')),i=el('img','tileicon');
+    const name=el('strong','',w?'':s.label);
+    if(w){const m=el('a','tilemain',s.label);m.href=`${s.https||[3001,443].includes(w.cont)?'https':'http'}://${location.hostname}:${w.host}`;m.target='_blank';m.rel='noopener';name.append(m)}
+    i.alt='';i.src=s.icon||`https://cdn.jsdelivr.net/gh/selfhst/icons/png/${encodeURIComponent(s.name)}.png`;
+    i.onerror=()=>i.replaceWith(el('div','tileicon',s.label[0].toUpperCase()));
+    t.append(i,name,el('span','hint',s.state));if(!s.infra)t.append(shield(s,d.services.find(x=>x.name===d.vpn)?.state==='running'));
+    if(s.tailscale){const x=el('a','btn secondary tilets','↗ Tailscale');x.href=s.tailscale;x.target='_blank';x.rel='noopener noreferrer';x.setAttribute('aria-label',`Tailscale ${s.label}`);t.append(x)}
+    return[t]}));
+  if(dragging||document.querySelector('.menu:popover-open'))return; // don't redraw under an open menu
+  if(sortMode==='name')d.services.sort(byLabel);
+  const up=d.services.find(s=>s.name===d.vpn)?.state==='running';$('#vpnpill').textContent=`${d.vpn} ${up?'running':'stopped'}`;$('#vpnpill').className='connection-pill '+(up?'connected':'failed');$('#cards').replaceChildren(...d.services.map((s,n)=>{
+    const c=el('div','card'),row=el('div','row'),u=`/apps/${s.name}`;
+    const img=el('img','appicon'),info=el('div','info');img.alt='';
+    img.src=s.icon||`https://cdn.jsdelivr.net/gh/selfhst/icons/png/${encodeURIComponent(s.name)}.png`;
+    img.onerror=()=>pick.replaceChildren(el('div','appicon',s.label[0].toUpperCase()));
+    const pick=el('button','iconpick');pick.type='button';pick.title='Change icon';pick.setAttribute('aria-label',`Change icon for ${s.label}`);pick.append(img);
+    pick.onclick=async()=>{const v=await ask('Change icon',`Image link for ${s.label}. Leave empty for the default.`,{input:s.icon||'',ok:'Save'});if(v!==null)run(()=>api(u+'/icon','POST',{url:v}))};
+    c.dataset.name=s.name;const grip=el('button','drag','⠿');grip.type='button';grip.title='Drag to reorder';grip.setAttribute('aria-label',`Move ${s.label}`);
+    c.append(grip,pick,info);info.append(el('strong','',s.label),el('div','hint',`${s.state==='running'?'🟢':'🔴'} ${s.state} · ${s.infra?'infrastructure':''}`),el('div','hint',s.ports.map(p=>`${p.host}→${p.cont}/${p.proto}`).join(', ')||'no ports'));
+    const btn=(t,f,cls='secondary')=>{const x=el('button','btn '+cls,t);x.type='button';x.onclick=f;row.append(x)};
+    const go=url=>window.open(url,'_blank','noopener');
+    const web=s.ports.find(p=>p.proto==='tcp'&&p.cont!==6881);
+    if(web)btn('↗ Open',()=>go(`${s.https||[3001,443].includes(web.cont)?'https':'http'}://${location.hostname}:${web.host}`),'');
+    if(s.tailscale)btn('↗ Tailscale',()=>go(s.tailscale),'');
+    if(!s.infra){
+      btn(s.vpn?'VPN off':'VPN on',async()=>{
+        if(!await ask(s.vpn?'Turn VPN off':'Turn VPN on',s.vpn?`${s.label} will use your home IP address.`:`Route ${s.label} through the VPN?`,{ok:'Continue',danger:s.vpn}))return;
+        let body={};
+        if(s.vpn&&!s.ports.length){const p=await ask('App ports','Which gluetun host ports belong to this app? Leave empty if none.',{input:''});if(p===null)return;body=p.trim()?{ports:p}:{noPorts:true}}
+        run(()=>api(u+'/vpn','POST',body))});
+    }
+    const menu=el('div','menu');menu.id='menu-'+n;menu.popover='auto';
+    const more=el('button','btn secondary more');more.type='button';more.innerHTML=DOTS;more.title='More actions';
+    more.setAttribute('aria-label',`More actions for ${s.label}`);more.setAttribute('popovertarget',menu.id);
+    const item=(icon,text,f,cls='')=>{const x=el('button',cls);x.type='button';x.append(el('span','mi',icon),text);if(cls==='danger')x.firstChild.innerHTML=BIN;x.onclick=()=>{menu.hidePopover();f()};menu.append(x)};
+    item('🔗','Tailscale',async()=>{const v=await ask('Tailscale link',`Tailscale address of ${s.label}. Leave empty to remove the button.`,{input:s.tailscale,ok:'Save'});if(v!==null)run(()=>api(u+'/tailscale','POST',{url:v}))});
+    item('✎','Rename',async()=>{const v=await ask('Rename',`Name shown for ${s.name}. The container keeps its name. Leave empty to restore it.`,{input:s.label,ok:'Save'});if(v!==null)run(()=>api(u+'/name','POST',{name:v}))});
+    menu.append(el('hr'));
+    const power=async a=>{if(a!=='start'&&s.name===d.vpn&&!await ask('Are you sure?','This cuts the network for every VPN app.',{ok:'Continue',danger:true}))return;run(()=>api(`${u}/${a}`,'POST'))};
+    if(s.state==='running'){item('■','Stop',()=>power('stop'));item('↻','Restart',()=>power('restart'))}else item('▶','Start',()=>power('start'));
+    item('☰','Logs',async()=>{try{$('#logs pre').textContent=(await api(u+'/logs')).logs;$('#logsTitle').textContent=`Logs: ${s.label}`;$('#logs').showModal();$('#logs .setbody').scrollTop=0}catch(e){tell(e)}});
+    if(!s.infra)item('','Delete',async()=>await ask('Delete app',`Delete ${s.label}${s.label===s.name?'':` (${s.name})`} from the stack? Its data stays.`,{ok:'Delete',danger:true})&&run(()=>api(u,'DELETE')),'danger');
+    // the menu sits under its button, or above it near the bottom of the window
+    menu.addEventListener('toggle',e=>{if(e.newState!=='open')return;const r=more.getBoundingClientRect(),h=menu.offsetHeight;
+      menu.style.left=Math.max(8,r.right-menu.offsetWidth)+'px';
+      menu.style.top=Math.max(8,r.bottom+6+h>innerHeight-8?r.top-h-6:r.bottom+6)+'px';
+      menu.querySelector('button').focus({preventScroll:true})});
+    row.append(more,menu);
+    if(!s.infra)info.children[1].append(shield(s,d.services.find(x=>x.name===d.vpn)?.state==='running'));c.append(row);return c}));
+}
+$('#showAdd').onclick=()=>$('#addDlg').showModal();$('#closeAdd').onclick=()=>$('#addDlg').close();
+$('#logout').onclick=async()=>{try{await api('/logout','POST')}finally{location.reload()}};
+const stored=()=>{try{return localStorage.getItem('sm-user')}catch{return null}};
+const keep=v=>{try{v===null?localStorage.removeItem('sm-user'):localStorage.setItem('sm-user',v)}catch{}};
+if(stored())$('#login').elements.username.value=stored();
+let lastUser=stored()||'';
+$('#eye').onclick=()=>{const p=$('#loginPass');p.type=p.type==='password'?'text':'password'};
+const flip=(id,on)=>$(id).setAttribute('aria-checked',String(on));
+let cfg={};
+function paintSet(){flip('#remember',stored()!==null);flip('#lan',cfg.noLanLogin);flip('#viewmode',cfg.viewMode);flip('#https',cfg.httpsOnly);
+  $('#httpsL').textContent=cfg.httpsOnly?'HTTPS only':'HTTP allowed';$('#httpsS').textContent=cfg.httpsOnly?'Plain HTTP is refused':'Plain HTTP is allowed'}
+$('#showSet').onclick=async()=>{try{cfg=await api('/settings');paintSet();$('#setDlg').showModal();$('.setbody').scrollTop=0}catch(e){tell(e)}};
+$('#closeSet').onclick=()=>$('#setDlg').close();$('#closeLogs').onclick=()=>$('#logs').close();
+$('#remember').onclick=async()=>{
+  if(stored()!==null)keep(null);else{const v=lastUser||await ask('Remember username','Which username should be filled in?',{input:'admin',ok:'Save'});if(v)keep(v)}
+  paintSet()};
+async function save(key){const next={...cfg,[key]:!cfg[key]};try{cfg={...cfg,...await api('/settings','POST',next)};paintSet()}catch(e){$('#setDlg').close();tell(e)}}
+$('#backupBtn').onclick=async()=>{
+  try{
+    const data=await api('/export'),a=el('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+    a.href=url;a.download=`stack-manager-${data.exportedAt.slice(0,10)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(e){tell(e)}
+};
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{
+    if(file.size>90*1024)throw new Error('That file is too large to be a backup.');
+    let backup;try{backup=JSON.parse(await file.text())}catch{throw new Error('That file is not valid JSON.')}
+    let host='';
+    if(backup?.app==='tailscale-https-manager'&&Array.isArray(backup.routes)){
+      // the route backup holds ports only, so the server name has to come from here
+      const v=await ask('Import Tailscale routes',`${backup.routes.length} route(s) found. Enter the Tailscale name of this server to build the links.`,{input:location.hostname.endsWith('.ts.net')?location.hostname:'',ok:'Import'});
+      if(v===null)return;host=v.trim().replace(/^https?:\/\//i,'').replace(/[:/].*$/,'');
+    }else if(!await ask('Import backup','Restore app names, Tailscale links, icons and order? Anything already set is kept.',{ok:'Import'}))return;
+    const r=await api('/import','POST',{backup,host});
+    await refresh();await ask('Import finished',r.message,{info:true});
+  }catch(x){ask('Could not import',x.message,{info:true})}
+};
+$('#lan').onclick=()=>save('noLanLogin');$('#viewmode').onclick=()=>save('viewMode');
+$('#signin').onclick=()=>{$('#lerr').textContent='';$('#veil').classList.add('show')};$('#backView').onclick=()=>$('#veil').classList.remove('show');$('#https').onclick=()=>save('httpsOnly');
+$('#login').onsubmit=async e=>{e.preventDefault();try{const f=e.target.elements;await api('/login','POST',{username:f.username.value,password:f.password.value});lastUser=f.username.value;if(stored()!==null)keep(lastUser);f.password.value='';$('#lerr').textContent='';$('#msg').textContent='';await refresh()}catch(x){$('#lerr').textContent=x.message}};
+$('#add').onsubmit=e=>{e.preventDefault();const f=e.target,data=Object.fromEntries(new FormData(f));$('#addDlg').close();run(async()=>{await api('/apps','POST',data);f.reset()})};
+let dragging=null,dragPending=null;
+let sortMode=(()=>{try{return localStorage.getItem('sm-sort')==='name'?'name':'custom'}catch{return'custom'}})();
+function paintSort(){document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sort===sortMode)));$('#cards').classList.toggle('by-name',sortMode==='name')}
+async function saveOrder(){
+  const order=[...document.querySelectorAll('#cards .card')].map(el=>el.dataset.name);
+  try{await api('/order','POST',{order})}catch(e){tell(e)}
+  refresh();
+}
+function dragListen(on){
+  const f=on?'addEventListener':'removeEventListener';
+  document[f]('pointermove',dragMove);document[f]('pointerup',dragUp);
+  document[f]('pointercancel',dragCancel);document[f]('keydown',dragKey,true);
+}
+function dragStart(el,e){
+  const r=el.getBoundingClientRect();
+  const ph=document.createElement('div');
+  ph.className='route-ph';ph.style.height=r.height+'px';
+  el.parentNode.insertBefore(ph,el);
+  Object.assign(el.style,{width:r.width+'px',height:r.height+'px'});
+  el.classList.add('dragging');
+  document.body.classList.add('drag-active');
+  const sel=getSelection&&getSelection();if(sel)sel.removeAllRanges();
+  dragging={el,ph,id:e.pointerId,ox:e.clientX-r.left,oy:e.clientY-r.top,x:e.clientX,y:e.clientY,moved:false,raf:0};
+  dragTick();
+}
+function dragPlace(){
+  const d=dragging,w=d.el.offsetWidth,h=d.el.offsetHeight;
+  const left=Math.min(Math.max(d.x-d.ox,-w+80),innerWidth-80);
+  const top=Math.min(Math.max(d.y-d.oy,-h+30),innerHeight-30);
+  d.el.style.left=left+'px';d.el.style.top=top+'px';
+}
+function dragReorder(){
+  const d=dragging,root=$('#cards');
+  const r=d.el.getBoundingClientRect(),cy=r.top+r.height/2;
+  const others=[...root.querySelectorAll('.card')].filter(x=>x!==d.el);
+  let idx=0;
+  for(const o of others){const b=o.getBoundingClientRect();if(b.top+b.height/2<cy)idx++}
+  const ref=others[idx]||null;
+  let next=d.ph.nextElementSibling;if(next===d.el)next=next.nextElementSibling;
+  if(next===ref)return;
+  const first=new Map(others.map(o=>[o,o.getBoundingClientRect().top]));
+  root.insertBefore(d.ph,ref);d.moved=true;
+  for(const o of others){
+    const dy=first.get(o)-o.getBoundingClientRect().top;
+    if(dy)o.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+}
+function dragTick(){
+  const d=dragging;if(!d)return;
+  const edge=70;let s=0;
+  if(d.y<edge)s=-Math.ceil((edge-d.y)/4);else if(d.y>innerHeight-edge)s=Math.ceil((d.y-(innerHeight-edge))/4);
+  if(s)window.scrollBy(0,Math.max(-26,Math.min(26,s)));
+  dragPlace();dragReorder();
+  d.raf=requestAnimationFrame(dragTick);
+}
+function dragMove(e){
+  if(dragging){if(e.pointerId!==dragging.id)return;dragging.x=e.clientX;dragging.y=e.clientY;return}
+  const p=dragPending;if(!p||e.pointerId!==p.id)return;
+  if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>=p.threshold){
+    dragPending=null;
+    if(p.el.isConnected)dragStart(p.el,e);else dragListen(false);
+  }
+}
+function dragFinish(cancel){
+  const d=dragging;
+  if(!d){dragPending=null;dragListen(false);return}
+  dragging=null;cancelAnimationFrame(d.raf);dragListen(false);
+  document.body.classList.remove('drag-active');
+  const {el,ph}=d;
+  if(cancel){ph.remove();el.classList.remove('dragging');el.removeAttribute('style');refresh();return}
+  const from=el.getBoundingClientRect(),to=ph.getBoundingClientRect();
+  ph.replaceWith(el);
+  el.classList.remove('dragging');el.removeAttribute('style');
+  el.style.zIndex='5';
+  const anim=el.animate([
+    {transform:`translate(${from.left-to.left}px,${from.top-to.top}px) scale(1.015)`,boxShadow:'0 18px 50px #000b'},
+    {transform:'none',boxShadow:'0 0 0 #0000'}
+  ],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});
+  const done=()=>{el.style.zIndex=''};
+  anim.onfinish=done;anim.oncancel=done;
+  if(d.moved)saveOrder();
+}
+function dragUp(e){
+  if(dragging&&e.pointerId!==dragging.id)return;
+  if(!dragging)dragPending=null;
+  dragFinish(false);
+}
+function dragCancel(){dragFinish(true)}
+function dragKey(e){if(e.key==='Escape'&&dragging){e.preventDefault();e.stopPropagation();dragFinish(true)}}
+document.addEventListener('pointerdown',e=>{
+  if(dragging||dragPending||sortMode==='name')return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  const t=e.target;if(!t||!t.closest)return;
+  const el=t.closest('.card');
+  if(!el||!$('#cards').contains(el)||t.closest('.menu'))return;
+  const handle=t.closest('.card .drag');
+  // Handle: works for mouse, touch and pen. Rest of the row: mouse only, and never on buttons/links.
+  if(!handle&&(e.pointerType!=='mouse'||t.closest('button,a,input,select,textarea,label,summary')))return;
+  if(handle)e.preventDefault();
+  dragPending={el,id:e.pointerId,x:e.clientX,y:e.clientY,threshold:handle?2:6};
+  dragListen(true);
+});
+document.addEventListener('keydown',e=>{
+  const h=e.target.closest&&e.target.closest('.card .drag');if(!h||sortMode==='name'||!/^Arrow(Up|Down)$/.test(e.key))return;
+  e.preventDefault();const c=h.closest('.card'),o=e.key==='ArrowUp'?c.previousElementSibling:c.nextElementSibling;
+  if(!o)return;e.key==='ArrowUp'?o.before(c):o.after(c);h.focus();saveOrder();
+});
+document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortMode=b.dataset.sort;try{localStorage.setItem('sm-sort',sortMode)}catch{}paintSort();refresh()});
+paintSort();
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;try{localStorage.setItem('sm-view',view)}catch{}paintView()});paintView();
+refresh().catch(e=>$('#msg').textContent=e.message);setInterval(()=>!$('#veil').classList.contains('show')&&refresh().catch(()=>{}),15000);
+</script></body></html>

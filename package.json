@@ -1,0 +1,1 @@
+{"name":"stack-manager","version":"1.0.0","main":"server.js","dependencies":{"express":"^4.22.3","yaml":"^2.9.1"}}
