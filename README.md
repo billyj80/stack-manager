@@ -21,10 +21,16 @@ A web dashboard for a Gluetun Docker Compose stack. Open your apps, control thei
 
 1. In `docker-compose.yml`, change `MANAGER_PASSWORD` (8 or more characters).
 2. In the same file, change the stack folder, `/var/lib/casaos/apps/gluetun`, to the folder holding your Gluetun Compose file. Check that `STACK_FILE` has the right file name.
-3. Run `docker compose up -d --build`.
+3. Run `docker compose up -d`. This downloads the ready-built image.
 4. Open `http://SERVER:8095` and sign in.
 
-To update after changing the files, run `docker compose up -d --build` again. You will need to sign in again after a restart.
+To update, run `docker compose pull && docker compose up -d`. You will need to sign in again after a restart.
+
+### Docker image
+
+GitHub Actions builds `ghcr.io/billyj80/stack-manager` for `amd64` and `arm64`. A push to `main` updates `latest`. A version tag such as `v1.0.0` also publishes `1.0.0` and `1.0`.
+
+To build from source instead, replace the `image:` line in `docker-compose.yml` with `build: .` and run `docker compose up -d --build`.
 
 ### Check your stack file first
 
@@ -109,4 +115,5 @@ Copy the wanted `./data/compose-<time>.yaml` over your stack file, then run `doc
 | `server.js` | Server and API |
 | `public/` | Web page, styles and logo |
 | `Dockerfile`, `docker-compose.yml` | Container build and setup |
+| `.github/workflows/docker.yml` | Builds and publishes the Docker image |
 | `data/` | Created at run time: settings, names, links, icons, order and stack copies |

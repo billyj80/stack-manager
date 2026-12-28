@@ -1,7 +1,8 @@
 name: stack-manager
 services:
   stack-manager:
-    build: .
+    image: ghcr.io/billyj80/stack-manager:latest
+    # build: .   # to build from source, use this line instead of image
     container_name: stack-manager
     ports:
       - "8095:8095"
